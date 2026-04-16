@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instant Gaming Auto Giveaway
-// @description  A script that automatically participate in Instant-Gaming's giveaways. Made by enzomtp, improved by Oligaming.
-// @version      1.2
+// @description  A script that automatically participates in Instant-Gaming giveaways. Made by enzomtp, improved by Oligaming.
+// @version      1.3
 // @author       enzomtp, Oligaming
 // @namespace    https://github.com/Oligaming/Instantgaming
 // @match        *://www.instant-gaming.com/*/giveaway/*
@@ -15,115 +15,133 @@
 (function() {
   "use strict";
 
-  function participate(){
-    const participate = document.querySelector("button.button.validate");
-    if (participate !== null) {
-      participate.click();
-      setTimeout(() => window.close(), 250);
+  const SETTINGS = {
+    locale: "fr",
+    referralCode: "gamer-57ef54",
+    tabOpenDurationMs: 3000,
+    launchDelayMs: 300,
+    autoStartUrl: "djifcc.fr/test/start.php"
+  };
+
+  function participate() {
+    const button = document.querySelector("button.button.validate");
+    if (button !== null) {
+      button.click();
     }
   }
 
-  function socials(){
-    const socials = document.querySelectorAll("a.button.reward.alerts")
-    socials.forEach((e) => e.click())
+  function socials() {
+    const socialButtons = document.querySelectorAll("a.button.reward.alerts");
+    socialButtons.forEach((element) => element.click());
+  }
+
+  function getGiveawayUrl(giveawayName) {
+    return `https://www.instant-gaming.com/${SETTINGS.locale}/giveaway/${giveawayName}?igr=${SETTINGS.referralCode}`;
   }
 
   function openGiveawayURLsSequentially(index = 0) {
     const giveawayNames = [
-        "AYPIERRE",
-        "BOBLENNON",
-        "PIXIA",
-        "chaouki",
-        "MAFIASTUNTING",
-        "INSTANTGAMING",
-        "SUPREMELEADER",
-        "ICONOBLAST",
-        "bugland",
-        "GAMEMOVIELAND",
-        "CODQG",
-        "NALFEINN",
-        "VARG",
-        "L0LKHALIA",
-        "skyyart",
-        "SIPHANO",
-        "ALKOR",
-        "SEGMENT",
-        "BILLYCHEROKEE",
-        "LYNX",
-        "ZONALEROS",
-        "GUIGUI",
-        "PORAID",
-        "PORTALGAMER",
-        "INSTANTGAMINGPT",
-        "TOMBIE",
-        "muusoo",
-        "xariel",
-        "POKEMONMILLENNIUM",
-        "AQUIYAHORA",
-        "PIVI",
-        "Seals311",
-        "vicio",
-        "dutygameplays",
-        "INSTANTGAMINGITALIA",
-        "INFOPOINT-ITALIA",
-        "FROZ3N",
-        "QDSS",
-        "ELOTRIX",
-        "NYKK3",
-        "PLAYERINSIDE",
-        "ILGATTOSULTUBO",
-        "FRANCESCOPARDINI",
-        "NU89",
-        "ITERMOSIFONI",
-        "CORYPHEUS",
-        "THETJI",
-        "deladysigner",
-        "KURU",
-        "GONCALOFROES",
-        "HOROKUSSA",
-        "biffa",
-        "K0MPA",
-        "gringo_afc",
-        "kree",
-        "howimetyourcat",
-        "JOFRIK99",
-        "instantgamingde",
-        "INSTANTGAMINGPL",
-        "KAMUSLOL",
-        "laurabbyx",
-        "benzaie",
-        "snedgie",
-        "mitasims",
-        "officialinvictus",
-        "beefysmashdoods",
-        "GCA",
-        "tahva",
-        "frankieslair",
-        "GIORNOGAMING",
-        "SOLOUMIDO",
-        "cooptv",
-        "GAMERSITACOMMUNITY",
-        "queltaleale",
-        "CYBERLUK",
-        "STELIUS"
+      "AYPIERRE",
+      "BOBLENNON",
+      "PIXIA",
+      "chaouki",
+      "MAFIASTUNTING",
+      "INSTANTGAMING",
+      "SUPREMELEADER",
+      "ICONOBLAST",
+      "bugland",
+      "GAMEMOVIELAND",
+      "CODQG",
+      "NALFEINN",
+      "VARG",
+      "L0LKHALIA",
+      "skyyart",
+      "SIPHANO",
+      "ALKOR",
+      "SEGMENT",
+      "BILLYCHEROKEE",
+      "LYNX",
+      "ZONALEROS",
+      "GUIGUI",
+      "PORAID",
+      "PORTALGAMER",
+      "INSTANTGAMINGPT",
+      "TOMBIE",
+      "muusoo",
+      "xariel",
+      "POKEMONMILLENNIUM",
+      "AQUIYAHORA",
+      "PIVI",
+      "Seals311",
+      "vicio",
+      "dutygameplays",
+      "INSTANTGAMINGITALIA",
+      "INFOPOINT-ITALIA",
+      "FROZ3N",
+      "QDSS",
+      "ELOTRIX",
+      "NYKK3",
+      "PLAYERINSIDE",
+      "ILGATTOSULTUBO",
+      "FRANCESCOPARDINI",
+      "NU89",
+      "ITERMOSIFONI",
+      "CORYPHEUS",
+      "THETJI",
+      "deladysigner",
+      "KURU",
+      "GONCALOFROES",
+      "HOROKUSSA",
+      "biffa",
+      "K0MPA",
+      "gringo_afc",
+      "kree",
+      "howimetyourcat",
+      "JOFRIK99",
+      "instantgamingde",
+      "INSTANTGAMINGPL",
+      "KAMUSLOL",
+      "laurabbyx",
+      "benzaie",
+      "snedgie",
+      "mitasims",
+      "officialinvictus",
+      "beefysmashdoods",
+      "GCA",
+      "tahva",
+      "frankieslair",
+      "GIORNOGAMING",
+      "SOLOUMIDO",
+      "cooptv",
+      "GAMERSITACOMMUNITY",
+      "queltaleale",
+      "CYBERLUK",
+      "STELIUS"
     ];
-    if (index < giveawayNames.length) {
-      const url = `https://instant-gaming.com/fr/giveaway/${giveawayNames[index]}?igr=gamer-57ef54`;
-      const win = GM_openInTab(url, false);
-      setTimeout(() => {
-        win.close();
-        openGiveawayURLsSequentially(index + 1);
-      }, 250);
+
+    if (index >= giveawayNames.length) {
+      return;
     }
+
+    const url = getGiveawayUrl(giveawayNames[index]);
+    const win = GM_openInTab(url, false);
+
+    setTimeout(() => {
+      win.close();
+      openGiveawayURLsSequentially(index + 1);
+    }, SETTINGS.tabOpenDurationMs);
   }
 
-  GM_registerMenuCommand("Participate in All Giveaways Sequentially", () => openGiveawayURLsSequentially());
-
-  if (window.location.href.includes("djifcc.fr/test/start.php")) {
+  GM_registerMenuCommand("Participate in All Giveaways Sequentially", () => {
     openGiveawayURLsSequentially();
+  });
+
+  if (window.location.href.includes(SETTINGS.autoStartUrl)) {
+    setTimeout(() => {
+      openGiveawayURLsSequentially();
+    }, SETTINGS.launchDelayMs);
   }
 
   participate();
   socials();
-
 })();
